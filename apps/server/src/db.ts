@@ -68,10 +68,10 @@ db.exec(`
     error TEXT
   );
 `);
-db.prepare("UPDATE jobs SET status = 'error', error = 'Processo interrompido pela reinicialização', finished_at = ? WHERE status = 'working'").run(new Date().toISOString());
-db.prepare("UPDATE projects SET status = 'error', error = 'Etapa interrompida pela reinicialização', updated_at = ? WHERE status = 'working'").run(new Date().toISOString());
-db.prepare("UPDATE scenes SET status = 'error', error = COALESCE(error, 'Geração interrompida; pronta para retomar') WHERE status = 'working'").run();
-db.prepare("UPDATE scene_clips SET status = 'error', error = COALESCE(error, 'Geração interrompida; pronta para retomar') WHERE status = 'working'").run();
+db.prepare("UPDATE jobs SET status = 'error', error = 'Processo interrompido pela reinicializaçêo', finished_at = ? WHERE status = 'working'").run(new Date().toISOString());
+db.prepare("UPDATE projects SET status = 'error', error = 'Etapa interrompida pela reinicializaçêo', updated_at = ? WHERE status = 'working'").run(new Date().toISOString());
+db.prepare("UPDATE scenes SET status = 'error', error = COALESCE(error, 'Geraçêo interrompida; pronta para retomar') WHERE status = 'working'").run();
+db.prepare("UPDATE scene_clips SET status = 'error', error = COALESCE(error, 'Geraçêo interrompida; pronta para retomar') WHERE status = 'working'").run();
 const sceneColumns = db.prepare("PRAGMA table_info(scenes)").all() as { name: string }[];
 if (!sceneColumns.some((column) => column.name === "image_source_url")) db.exec("ALTER TABLE scenes ADD COLUMN image_source_url TEXT");
 const projectColumns = db.prepare("PRAGMA table_info(projects)").all() as { name: string }[];
@@ -93,7 +93,7 @@ type ProjectRow = {
 type ClipRow = { id: string; scene_id: string; position: number; provider: string; model: string; narration_text: string; visual_intent: string; prompt: string; target_duration: number; actual_duration: number | null; image_path: string | null; image_source_url: string | null; provider_job_id: string | null; video_path: string | null; status: Status; error: string | null };
 
 function mapClip(row: ClipRow): VideoClip {
-  return { id: row.id, sceneId: row.scene_id, position: row.position, provider: row.provider, model: row.model, narrationText: row.narration_text || "Trecho da narração não registrado", visualIntent: row.visual_intent || "Representação direta do trecho narrado", prompt: row.prompt, targetDuration: row.target_duration, actualDuration: row.actual_duration ?? undefined, imagePath: row.image_path ?? undefined, imageSourceUrl: row.image_source_url ?? undefined, providerJobId: row.provider_job_id ?? undefined, videoPath: row.video_path ?? undefined, status: row.status, error: row.error ?? undefined };
+  return { id: row.id, sceneId: row.scene_id, position: row.position, provider: row.provider, model: row.model, narrationText: row.narration_text || "Trecho da narraçêo nêo registrado", visualIntent: row.visual_intent || "Representaçêo direta do trecho narrado", prompt: row.prompt, targetDuration: row.target_duration, actualDuration: row.actual_duration ?? undefined, imagePath: row.image_path ?? undefined, imageSourceUrl: row.image_source_url ?? undefined, providerJobId: row.provider_job_id ?? undefined, videoPath: row.video_path ?? undefined, status: row.status, error: row.error ?? undefined };
 }
 type SceneRow = {
   id: string; project_id: string; position: number; title: string; narration: string; visual_prompt: string;

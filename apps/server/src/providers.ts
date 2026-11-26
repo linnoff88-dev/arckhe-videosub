@@ -22,7 +22,7 @@ const planJsonSchema = {
 
 function heuristicPlan(project: Project) {
   const chunks = project.content
-    .split(/\n\s*\n|(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÀÂÊÔÃÕÇ])/u)
+    .split(/\n\s*\n|(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÀÂÊÔêÕÇ])/u)
     .map((part) => part.trim()).filter(Boolean);
   const grouped: string[] = [];
   for (const chunk of chunks) {
@@ -32,7 +32,7 @@ function heuristicPlan(project: Project) {
   const scenes: ScenePlan[] = grouped.slice(0, 10).map((narration, index) => ({
     title: `Cena ${String(index + 1).padStart(2, "0")}`,
     narration,
-    visualPrompt: `${project.settings.visualStyle}; composição clara e cinematográfica representando: ${narration}`,
+    visualPrompt: `${project.settings.visualStyle}; composiçêo clara e cinematográfica representando: ${narration}`,
     durationHint: Math.max(3, Math.min(15, Math.round(narration.split(/\s+/).length / 2.4)))
   }));
   return { title: project.title, summary: project.content.slice(0, 180), scenes };
@@ -40,8 +40,8 @@ function heuristicPlan(project: Project) {
 
 export async function createPlan(project: Project) {
   if (config.providers.codex === "mock") return PlanSchema.parse(heuristicPlan(project));
-  // Usa o CLI instalado pelo operador para compartilhar a sessão OAuth e evitar
-  // que o binário empacotado no SDK fique defasado em relação ao modelo ativo.
+  // Usa o CLI instalado pelo operador para compartilhar a sessêo OAuth e evitar
+  // que o binário empacotado no SDK fique defasado em relaçêo ao modelo ativo.
   const codex = new Codex({ codexPathOverride: process.env.CODEX_PATH ?? "codex" });
   const thread = codex.startThread({
     model: config.codexModel,
@@ -52,23 +52,23 @@ export async function createPlan(project: Project) {
     workingDirectory: config.workspaceRoot
   });
   const mediaComposition = project.settings.format === "9:16"
-    ? "cada visualPrompt deve descrever uma composição QUADRADA 1:1 para ocupar o painel inferior de um vídeo vertical; a faixa superior será reservada pelo render local para texto"
-    : `cada visualPrompt deve descrever uma composição ${project.settings.format}`;
+    ? "cada visualPrompt deve descrever uma composiçêo QUADRADA 1:1 para ocupar o painel inferior de um vídeo vertical; a faixa superior será reservada pelo render local para texto"
+    : `cada visualPrompt deve descrever uma composiçêo ${project.settings.format}`;
   const prompt = `Você é roteirista, editor factual e diretor de vídeos explicativos em português do Brasil.
 
-Transforme a entrada em um roteiro COMPLETO, não apenas repita o texto. A entrada pode ser um artigo pronto ou somente um pedido curto como “explique o que é AGI”.
+Transforme a entrada em um roteiro COMPLETO, nêo apenas repita o texto. A entrada pode ser um artigo pronto ou somente um pedido curto como “explique o que é AGI”.
 
 Regras obrigatórias:
 - corrija ortografia e interprete abreviações pelo contexto;
-- se for um pedido/tema curto, desenvolva a explicação usando conhecimento consolidado;
-- crie de 4 a 8 cenas com progressão: gancho, conceito, contexto, implicações e conclusão;
-- cada narração deve ter 35 a 65 palavras, soar natural em voz alta e não conter instruções de direção;
+- se for um pedido/tema curto, desenvolva a explicaçêo usando conhecimento consolidado;
+- crie de 4 a 8 cenas com progressêo: gancho, conceito, contexto, implicações e conclusêo;
+- cada narraçêo deve ter 35 a 65 palavras, soar natural em voz alta e nêo conter instruções de direçêo;
 - estime durationHint entre 10 e 25 segundos;
-- não invente datas, números, certezas ou previsões; diferencie consenso, hipótese e incerteza;
+- nêo invente datas, números, certezas ou previsões; diferencie consenso, hipótese e incerteza;
 - summary deve ser uma sinopse editorial limpa, sem links, citações, observações sobre arquivos, ferramentas ou bastidores;
 - visualPrompt deve estar em inglês; ${mediaComposition}, sem palavras, letras, legendas, interfaces, marcas ou logotipos;
 - mantenha consistência estética entre cenas: ${project.settings.visualStyle};
-- idioma da narração: ${project.settings.language}.
+- idioma da narraçêo: ${project.settings.language}.
 
 Entrada do usuário:\n${project.content}`;
   const turn = await thread.run(prompt, { outputSchema: planJsonSchema });
@@ -79,7 +79,7 @@ Entrada do usuário:\n${project.content}`;
 
 export async function editWithPrompt(project: Project, prompt: string, scene?: Scene) {
   if (config.providers.codex === "mock") {
-    if (scene) return ScenePlanSchema.parse({ ...scene, visualPrompt: `${scene.visualPrompt}; ${prompt}`, narration: prompt.toLowerCase().includes("narração") ? `${scene.narration} ${prompt}` : scene.narration });
+    if (scene) return ScenePlanSchema.parse({ ...scene, visualPrompt: `${scene.visualPrompt}; ${prompt}`, narration: prompt.toLowerCase().includes("narraçêo") ? `${scene.narration} ${prompt}` : scene.narration });
     const plan = heuristicPlan(project);
     return PlanSchema.parse({ ...plan, scenes: project.scenes.map((item) => ({ ...item, visualPrompt: `${item.visualPrompt}; ${prompt}` })) });
   }
@@ -90,7 +90,7 @@ export async function editWithPrompt(project: Project, prompt: string, scene?: S
     const turn = await thread.run(`Edite esta cena de vídeo conforme o pedido. Preserve fatos, idioma ${project.settings.language}, formato ${project.settings.format} e devolva somente a cena estruturada.\nPedido: ${prompt}\nCena atual: ${JSON.stringify({ title: scene.title, narration: scene.narration, visualPrompt: scene.visualPrompt, durationHint: scene.durationHint })}`, { outputSchema: schema });
     return ScenePlanSchema.parse(JSON.parse(turn.finalResponse));
   }
-  const turn = await thread.run(`Edite o roteiro completo conforme o pedido, preservando a progressão e os fatos. Devolva o plano completo no mesmo formato.\nPedido: ${prompt}\nProjeto atual: ${JSON.stringify({ title: project.title, summary: project.summary, scenes: project.scenes.map(({ title, narration, visualPrompt, durationHint }) => ({ title, narration, visualPrompt, durationHint })) })}`, { outputSchema: planJsonSchema });
+  const turn = await thread.run(`Edite o roteiro completo conforme o pedido, preservando a progressêo e os fatos. Devolva o plano completo no mesmo formato.\nPedido: ${prompt}\nProjeto atual: ${JSON.stringify({ title: project.title, summary: project.summary, scenes: project.scenes.map(({ title, narration, visualPrompt, durationHint }) => ({ title, narration, visualPrompt, durationHint })) })}`, { outputSchema: planJsonSchema });
   return PlanSchema.parse(JSON.parse(turn.finalResponse));
 }
 
@@ -191,21 +191,21 @@ export async function createStoryboardClips(project: Project, scene: Scene) {
   const beats = clips.map((clip, index) => ({ shot: index + 1, narration: clip.narrationText, seconds: clip.targetDuration }));
   const direction = `Você é diretor de storyboard factual para um vídeo explicativo.
 
-Crie exatamente ${clips.length} planos VISUALMENTE DIFERENTES para a cena "${scene.title}". Cada plano deve ensinar o conteúdo do seu próprio trecho de locução, não apenas decorar ou preencher tempo.
+Crie exatamente ${clips.length} planos VISUALMENTE DIFERENTES para a cena "${scene.title}". Cada plano deve ensinar o conteúdo do seu próprio trecho de locuçêo, nêo apenas decorar ou preencher tempo.
 
 Regras:
 - primarySubject, action, setting e framing: em inglês, valores curtos e obrigatoriamente únicos entre todos os planos;
 - visualIntent: em português, uma frase clara dizendo o que o espectador compreenderá e como isso aparecerá;
 - prompt: em inglês, pronto para texto-para-imagem e imagem-para-vídeo;
-- cada plano precisa ter assunto principal, ação, ambiente e enquadramento diferentes dos demais;
+- cada plano precisa ter assunto principal, açêo, ambiente e enquadramento diferentes dos demais;
 - mantenha continuidade somente por paleta, luz e materiais do estilo "${project.settings.visualStyle}";
 - escolha pessoas, objetos, processos, lugares, diagramas físicos ou evidências concretas mencionados ou logicamente necessários ao trecho;
-- não use cérebro brilhante, robô genérico, cristal mágico, esfera flutuante ou abstração decorativa, salvo se o texto falar explicitamente disso;
+- nêo use cérebro brilhante, robô genérico, cristal mágico, esfera flutuante ou abstraçêo decorativa, salvo se o texto falar explicitamente disso;
 - nenhum texto, letra, número, interface, marca ou logotipo dentro da imagem;
-- ${project.settings.format === "9:16" ? "gere cada mídia em composição quadrada 1:1 para o painel inferior do vídeo vertical; não inclua nem reserve texto dentro da imagem" : `formato ${project.settings.format}`}: todos os sujeitos anatomicamente em pé, gravidade correta, horizonte nivelado, câmera nunca girada; preserve a área central segura;
+- ${project.settings.format === "9:16" ? "gere cada mídia em composiçêo quadrada 1:1 para o painel inferior do vídeo vertical; nêo inclua nem reserve texto dentro da imagem" : `formato ${project.settings.format}`}: todos os sujeitos anatomicamente em pé, gravidade correta, horizonte nivelado, câmera nunca girada; preserve a área central segura;
 - descreva movimento natural e estável, sem morphing.
 
-Direção geral da cena (use como contexto, não copie em todos os planos): ${scene.visualPrompt}
+Direçêo geral da cena (use como contexto, nêo copie em todos os planos): ${scene.visualPrompt}
 Trechos obrigatórios: ${JSON.stringify(beats)}`;
   type StoryboardShot = { primarySubject: string; action: string; setting: string; framing: string; visualIntent: string; prompt: string };
   for (let attempt = 1; attempt <= 2; attempt++) {
@@ -218,7 +218,7 @@ Trechos obrigatórios: ${JSON.stringify(beats)}`;
       return clips.map((clip, index) => ({ ...clip, visualIntent: shots[index].visualIntent.trim(), prompt: shots[index].prompt.trim() }));
     }
   }
-  throw new Error(`O Codex repetiu assunto, ação, ambiente ou enquadramento no storyboard de “${scene.title}”. Nenhuma animação foi enviada; tente gerar o storyboard novamente.`);
+  throw new Error(`O Codex repetiu assunto, açêo, ambiente ou enquadramento no storyboard de “${scene.title}”. Nenhuma animaçêo foi enviada; tente gerar o storyboard novamente.`);
 }
 
 function requireKey(value: string, envName: string) {
@@ -243,7 +243,7 @@ async function fetchJson(url: string, init: RequestInit, maxAttempts = 5) {
         continue;
       }
       throw Object.assign(
-        new Error(`Agnes não respondeu em 30 segundos: ${error instanceof Error ? error.message : String(error)}`),
+        new Error(`Agnes nêo respondeu em 30 segundos: ${error instanceof Error ? error.message : String(error)}`),
         { statusCode: 504 },
       );
     }
@@ -269,11 +269,11 @@ async function fetchJson(url: string, init: RequestInit, maxAttempts = 5) {
       const localTime = availableAt && !Number.isNaN(availableAt.getTime())
         ? availableAt.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short" })
         : undefined;
-      throw Object.assign(new Error(`A cota diária de vídeo da Agnes acabou.${localTime ? ` Tente novamente a partir de ${localTime} (horário de Brasília).` : " Aguarde a renovação diária do provedor."}`), { statusCode: 429 });
+      throw Object.assign(new Error(`A cota diária de vídeo da Agnes acabou.${localTime ? ` Tente novamente a partir de ${localTime} (horário de Brasília).` : " Aguarde a renovaçêo diária do provedor."}`), { statusCode: 429 });
     }
     throw Object.assign(new Error(`Agnes respondeu ${response.status}: ${providerMessage}`), { statusCode: response.status });
   }
-  throw Object.assign(new Error("Agnes não respondeu após as tentativas automáticas."), { statusCode: 503 });
+  throw Object.assign(new Error("Agnes nêo respondeu após as tentativas automáticas."), { statusCode: 503 });
 }
 
 function mediaUrl(payload: unknown, kind: "image" | "video"): string | undefined {
@@ -359,7 +359,7 @@ export async function generateImage(scene: Scene, destination: string, format: P
     body: JSON.stringify({ model: config.agnes.imageModel, prompt: scene.visualPrompt, n: 1, size })
   });
   const url = mediaUrl(payload, "image");
-  if (!url) throw new Error(`A Agnes não retornou uma URL de imagem reconhecível: ${JSON.stringify(payload).slice(0, 500)}`);
+  if (!url) throw new Error(`A Agnes nêo retornou uma URL de imagem reconhecível: ${JSON.stringify(payload).slice(0, 500)}`);
   await download(url, destination, "image");
   return { path: destination, sourceUrl: url };
 }
@@ -372,14 +372,14 @@ export async function animateScene(scene: Scene, destination: string, format: Pr
   const mediaFormat = format === "9:16" ? "1:1" : format;
   if (config.providers.video === "mock") {
     const sourceImage = clip?.imagePath ?? scene.imagePath;
-    if (!sourceImage) throw new Error("Gere a imagem específica do clipe antes da animação.");
+    if (!sourceImage) throw new Error("Gere a imagem específica do clipe antes da animaçêo.");
     const [width, height] = mediaFormat === "1:1" ? [1080, 1080] : [1920, 1080];
     await run("ffmpeg", ["-y", "-loop", "1", "-i", sourceImage, "-t", String(clip?.targetDuration ?? scene.duration ?? scene.durationHint), "-vf", `scale=${width}:${height}:force_original_aspect_ratio=decrease,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2,zoompan=z='min(zoom+0.0006,1.08)':d=1:s=${width}x${height}:fps=30`, "-c:v", "libx264", "-pix_fmt", "yuv420p", destination]);
     return destination;
   }
   requireKey(config.agnes.apiKey, "AGNES_API_KEY");
   const sourceImageUrl = clip?.imageSourceUrl ?? scene.imageSourceUrl;
-  if (!sourceImageUrl) throw new Error("A imagem específica deste clipe não possui URL de origem da Agnes. Refazer o movimento recria essa imagem.");
+  if (!sourceImageUrl) throw new Error("A imagem específica deste clipe nêo possui URL de origem da Agnes. Refazer o movimento recria essa imagem.");
   const [width, height] = mediaFormat === "1:1" ? [1024, 1024] : [1024, 576];
   const profile = videoModelProfile();
   const seconds = Math.round(Math.min(profile.maxSeconds, Math.max(profile.minSeconds, clip?.targetDuration ?? config.agnes.videoSeconds)));
@@ -394,7 +394,7 @@ export async function animateScene(scene: Scene, destination: string, format: Pr
       body: JSON.stringify(requestBody)
     });
     videoId = String(payload.video_id ?? payload.id ?? "");
-    if (!videoId) throw new Error("A Agnes não retornou video_id.");
+    if (!videoId) throw new Error("A Agnes nêo retornou video_id.");
     onSubmitted?.(videoId);
   }
   const deadline = Date.now() + 10 * 60_000;
@@ -412,9 +412,9 @@ export async function animateScene(scene: Scene, destination: string, format: Pr
     }
     const url = mediaUrl(status, "video");
     if (url) { await download(url, destination, "video"); return destination; }
-    if (["failed", "error"].includes(String(status.status).toLowerCase())) throw new Error(`Geração de vídeo falhou: ${JSON.stringify(status).slice(0, 500)}`);
+    if (["failed", "error"].includes(String(status.status).toLowerCase())) throw new Error(`Geraçêo de vídeo falhou: ${JSON.stringify(status).slice(0, 500)}`);
   }
-  throw Object.assign(new Error(`A Agnes ainda não concluiu o vídeo ${videoId} após 10 minutos. A tarefa foi preservada e pode ser retomada.`), { statusCode: 504 });
+  throw Object.assign(new Error(`A Agnes ainda nêo concluiu o vídeo ${videoId} após 10 minutos. A tarefa foi preservada e pode ser retomada.`), { statusCode: 504 });
 }
 
 export async function providerStatus() {
@@ -423,9 +423,9 @@ export async function providerStatus() {
   const modes = Object.values(config.providers);
   return {
     mode: modes.every((mode) => mode === "mock") ? "mock" : modes.every((mode) => mode !== "mock") ? "real" : "mixed",
-    codex: { ready: config.providers.codex === "mock" || codex, auth: config.providers.codex === "mock" ? "simulado" : "OAuth local", mode: config.providers.codex, resources: ["roteiro", "edição por prompt", "JSON estruturado"] },
-    agnes: { ready: (config.providers.image === "mock" && config.providers.video === "mock") || Boolean(config.agnes.apiKey), imageModel: config.agnes.imageModel, videoModel: config.agnes.videoModel, mode: `${config.providers.image}/${config.providers.video}`, tokenSlot: config.agnes.tokenSlot, tokenSource: config.agnes.tokenSource, video: { ...videoModelProfile(), pollingEndpoint: videoModelProfile().contract === "seconds" ? "/v1/videos/<task_id>" : "/agnesapi?video_id=<id>", pollIntervalSeconds: 15, observedCompletionSeconds: videoModelProfile().contract === "seconds" ? 62 : undefined, maxWaitSeconds: 600, specificationSource: "videos-agnes/MODELOS.md · medição 2026-09-01" }, strategy: { name: "trechos da narração com imagem própria", maxClipsPerScene: config.agnes.maxClipsPerScene, defaultSeconds: config.agnes.videoSeconds } },
-    elevenLabs: { ready: config.providers.voice === "mock" || Boolean(config.elevenLabs.apiKey && config.elevenLabs.voiceId), model: config.elevenLabs.modelId, outputFormat: config.elevenLabs.outputFormat, mode: config.providers.voice, resources: ["texto para voz", "duração real por cena"] },
+    codex: { ready: config.providers.codex === "mock" || codex, auth: config.providers.codex === "mock" ? "simulado" : "OAuth local", mode: config.providers.codex, resources: ["roteiro", "ediçêo por prompt", "JSON estruturado"] },
+    agnes: { ready: (config.providers.image === "mock" && config.providers.video === "mock") || Boolean(config.agnes.apiKey), imageModel: config.agnes.imageModel, videoModel: config.agnes.videoModel, mode: `${config.providers.image}/${config.providers.video}`, tokenSlot: config.agnes.tokenSlot, tokenSource: config.agnes.tokenSource, video: { ...videoModelProfile(), pollingEndpoint: videoModelProfile().contract === "seconds" ? "/v1/videos/<task_id>" : "/agnesapi?video_id=<id>", pollIntervalSeconds: 15, observedCompletionSeconds: videoModelProfile().contract === "seconds" ? 62 : undefined, maxWaitSeconds: 600, specificationSource: "videos-agnes/MODELOS.md · mediçêo 2026-09-01" }, strategy: { name: "trechos da narraçêo com imagem própria", maxClipsPerScene: config.agnes.maxClipsPerScene, defaultSeconds: config.agnes.videoSeconds } },
+    elevenLabs: { ready: config.providers.voice === "mock" || Boolean(config.elevenLabs.apiKey && config.elevenLabs.voiceId), model: config.elevenLabs.modelId, outputFormat: config.elevenLabs.outputFormat, mode: config.providers.voice, resources: ["texto para voz", "duraçêo real por cena"] },
     ffmpeg: { ready: true, resources: ["montagem", "legendas", "trilhas de voz e música", "mixagem"] }
   };
 }

@@ -5,7 +5,7 @@ PROJECT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 PID_FILE="$PROJECT_DIR/.runtime/videosub.pid"
 
 if [[ ! -f "$PID_FILE" ]]; then
-  echo "VideoSub não está registrado como ativo."
+  echo "VideoSub nêo está registrado como ativo."
   exit 0
 fi
 
@@ -18,7 +18,7 @@ fi
 
 PROCESS_COMMAND="$(ps -p "$SERVER_PID" -o args= 2>/dev/null || true)"
 if [[ "$PROCESS_COMMAND" != *"dist/index.js"* ]]; then
-  echo "O PID $SERVER_PID não pertence ao VideoSub; nenhuma ação foi realizada." >&2
+  echo "O PID $SERVER_PID nêo pertence ao VideoSub; nenhuma açêo foi realizada." >&2
   exit 1
 fi
 
@@ -33,7 +33,7 @@ for _ in {1..20}; do
   sleep 0.25
 done
 
-echo "O processo não encerrou no prazo; enviando encerramento forçado."
+echo "O processo nêo encerrou no prazo; enviando encerramento forçado."
 kill -KILL "$SERVER_PID"
 rm -f "$PID_FILE"
 echo "VideoSub parado."

@@ -20,7 +20,7 @@ function parseInput<T extends z.ZodType>(schema: T, value: unknown): z.output<T>
 }
 
 function requireIdle() {
-  if (repository.hasWorkingJob()) throw Object.assign(new Error("Uma etapa está em execução. Aguarde sua conclusão antes de alterar o projeto."), { statusCode: 409 });
+  if (repository.hasWorkingJob()) throw Object.assign(new Error("Uma etapa está em execuçêo. Aguarde sua conclusêo antes de alterar o projeto."), { statusCode: 409 });
 }
 
 function present(project: NonNullable<ReturnType<typeof repository.get>>) {
@@ -39,8 +39,8 @@ function present(project: NonNullable<ReturnType<typeof repository.get>>) {
 
 async function projectAction(id: string, stage: Parameters<typeof repository.update>[1]["stage"], action: (project: NonNullable<ReturnType<typeof repository.get>>) => Promise<void>) {
   const project = repository.get(id);
-  if (!project) throw Object.assign(new Error("Projeto não encontrado."), { statusCode: 404 });
-  if (repository.hasWorkingJob()) throw Object.assign(new Error("Já existe uma etapa em execução. Aguarde sua conclusão."), { statusCode: 409 });
+  if (!project) throw Object.assign(new Error("Projeto nêo encontrado."), { statusCode: 404 });
+  if (repository.hasWorkingJob()) throw Object.assign(new Error("Já existe uma etapa em execuçêo. Aguarde sua conclusêo."), { statusCode: 409 });
   if (stage !== "plan" && !project.scenes.length) throw Object.assign(new Error("Crie o roteiro antes de executar esta etapa."), { statusCode: 409 });
   const jobId = repository.startJob(id, stage ?? "unknown");
   repository.update(id, { stage, status: "working", error: null });
@@ -94,7 +94,7 @@ export async function buildApp() {
   app.get("/api/projects", async () => repository.list().map(present));
   app.get<{ Params: { id: string } }>("/api/projects/:id", async (request, reply) => {
     const project = repository.get(request.params.id);
-    return project ? present(project) : reply.code(404).send({ error: "Projeto não encontrado." });
+    return project ? present(project) : reply.code(404).send({ error: "Projeto nêo encontrado." });
   });
   app.post("/api/projects", async (request, reply) => {
     const input = parseInput(CreateProjectSchema, request.body);
@@ -104,7 +104,7 @@ export async function buildApp() {
   app.patch<{ Params: { id: string } }>("/api/projects/:id", async (request, reply) => {
     requireIdle();
     const current = repository.get(request.params.id);
-    if (!current) return reply.code(404).send({ error: "Projeto não encontrado." });
+    if (!current) return reply.code(404).send({ error: "Projeto nêo encontrado." });
     const input = parseInput(UpdateProjectSchema, request.body);
     const settings = input.settings ? ProjectSettingsSchema.parse({ ...current.settings, ...input.settings }) : current.settings;
     const planChanged = (input.content !== undefined && input.content !== current.content) || settings.language !== current.settings.language || settings.visualStyle !== current.settings.visualStyle;
@@ -130,9 +130,9 @@ export async function buildApp() {
     })!);
   });
   app.patch<{ Params: { sceneId: string } }>("/api/scenes/:sceneId", async (request, reply) => {
-    if (repository.hasWorkingJob()) return reply.code(409).send({ error: "Uma etapa está em execução. Aguarde antes de editar." });
+    if (repository.hasWorkingJob()) return reply.code(409).send({ error: "Uma etapa está em execuçêo. Aguarde antes de editar." });
     const { project, scene } = findScene(request.params.sceneId);
-    if (!project || !scene) return reply.code(404).send({ error: "Cena não encontrada." });
+    if (!project || !scene) return reply.code(404).send({ error: "Cena nêo encontrada." });
     const input = parseInput(UpdateSceneSchema, request.body);
     const narrationChanged = (input.narration !== undefined && input.narration !== scene.narration) || (input.durationHint !== undefined && input.durationHint !== scene.durationHint);
     const visualChanged = input.visualPrompt !== undefined && input.visualPrompt !== scene.visualPrompt;
@@ -150,13 +150,13 @@ export async function buildApp() {
   app.delete<{ Params: { id: string } }>("/api/projects/:id", async (request, reply) => {
     requireIdle();
     const removed = repository.delete(request.params.id);
-    return removed ? reply.code(204).send() : reply.code(404).send({ error: "Projeto não encontrado." });
+    return removed ? reply.code(204).send() : reply.code(404).send({ error: "Projeto nêo encontrado." });
   });
 
   app.post<{ Params: { id: string } }>("/api/projects/:id/invalidate-from", async (request, reply) => {
     const project = repository.get(request.params.id);
-    if (!project) return reply.code(404).send({ error: "Projeto não encontrado." });
-    if (repository.hasWorkingJob()) return reply.code(409).send({ error: "Uma etapa está em execução. Aguarde antes de refazer uma camada." });
+    if (!project) return reply.code(404).send({ error: "Projeto nêo encontrado." });
+    if (repository.hasWorkingJob()) return reply.code(409).send({ error: "Uma etapa está em execuçêo. Aguarde antes de refazer uma camada." });
     const { stage } = parseInput(RebuildFromSchema, request.body);
     const stageOrder = ["plan", "voice", "image", "storyboard", "motion", "captions", "render"] as const;
     const from = stageOrder.indexOf(stage);
@@ -190,10 +190,10 @@ export async function buildApp() {
 
   app.post<{ Params: { id: string } }>("/api/projects/:id/edit-prompt", async (request, reply) => {
     const current = repository.get(request.params.id);
-    if (!current) return reply.code(404).send({ error: "Projeto não encontrado." });
+    if (!current) return reply.code(404).send({ error: "Projeto nêo encontrado." });
     const input = parseInput(PromptEditSchema, request.body);
     const target = input.scope === "scene" ? current.scenes.find((item) => item.id === input.sceneId) : undefined;
-    if (input.scope === "scene" && !target) return reply.code(404).send({ error: "Cena não encontrada." });
+    if (input.scope === "scene" && !target) return reply.code(404).send({ error: "Cena nêo encontrada." });
     const startedAt = new Date();
     return projectAction(current.id, "plan", async (project) => {
       const edited = await editWithPrompt(project, input.prompt, target);
@@ -201,7 +201,7 @@ export async function buildApp() {
       if (target && "narration" in edited) {
         changedFields = (["title", "narration", "visualPrompt", "durationHint"] as const)
           .filter((field) => edited[field] !== target[field])
-          .map((field) => ({ title: "título", narration: "narração", visualPrompt: "direção visual", durationHint: "duração prevista" })[field]);
+          .map((field) => ({ title: "título", narration: "narraçêo", visualPrompt: "direçêo visual", durationHint: "duraçêo prevista" })[field]);
         repository.updateScene(target.id, { ...edited, audioPath: null, imagePath: null, imageSourceUrl: null, videoPath: null, duration: null, status: "ready", error: null });
         repository.clearClips(target.id);
       } else if ("scenes" in edited) {
@@ -212,7 +212,7 @@ export async function buildApp() {
       const finishedAt = new Date();
       repository.update(project.id, { captionsPath: null, finalVideoPath: null, stage: "plan", lastPromptEdit: {
         prompt: input.prompt, scope: input.scope, sceneId: target?.id, sceneTitle: target?.title,
-        changedFields: changedFields.length ? changedFields : ["nenhuma alteração textual detectada"],
+        changedFields: changedFields.length ? changedFields : ["nenhuma alteraçêo textual detectada"],
         invalidated: input.scope === "project" ? ["vozes", "imagens", "clipes", "legendas", "vídeo final"] : ["voz da cena", "imagem da cena", "clipes da cena", "legendas", "vídeo final"],
         startedAt: startedAt.toISOString(), finishedAt: finishedAt.toISOString(), elapsedSeconds: Number(((finishedAt.getTime() - startedAt.getTime()) / 1000).toFixed(1))
       } });
@@ -222,7 +222,7 @@ export async function buildApp() {
   app.post<{ Params: { id: string }; Body: Buffer }>("/api/projects/:id/music", async (request, reply) => {
     requireIdle();
     const project = repository.get(request.params.id);
-    if (!project) return reply.code(404).send({ error: "Projeto não encontrado." });
+    if (!project) return reply.code(404).send({ error: "Projeto nêo encontrado." });
     if (!Buffer.isBuffer(request.body) || request.body.length < 1000) return reply.code(400).send({ error: "Envie um arquivo de música válido." });
     const extension = request.headers["content-type"]?.includes("wav") ? "wav" : request.headers["content-type"]?.includes("ogg") ? "ogg" : request.headers["content-type"]?.includes("mp4") ? "m4a" : "mp3";
     const jobId = repository.startJob(project.id, "music-upload");
@@ -232,7 +232,7 @@ export async function buildApp() {
       await fs.promises.writeFile(destination, request.body);
       let duration: number;
       try { duration = await durationOf(destination, "audio"); }
-      catch { throw Object.assign(new Error("O arquivo enviado não contém áudio reconhecível."), { statusCode: 400 }); }
+      catch { throw Object.assign(new Error("O arquivo enviado nêo contém áudio reconhecível."), { statusCode: 400 }); }
       const updated = repository.update(project.id, { musicPath: destination, musicDuration: duration, finalVideoPath: null })!;
       repository.finishJob(jobId);
       return present(updated);
@@ -245,7 +245,7 @@ export async function buildApp() {
   app.delete<{ Params: { id: string } }>("/api/projects/:id/music", async (request, reply) => {
     requireIdle();
     const project = repository.get(request.params.id);
-    if (!project) return reply.code(404).send({ error: "Projeto não encontrado." });
+    if (!project) return reply.code(404).send({ error: "Projeto nêo encontrado." });
     return present(repository.update(project.id, { musicPath: null, musicDuration: null, finalVideoPath: null })!);
   });
 
@@ -279,7 +279,7 @@ export async function buildApp() {
 
   app.post<{ Params: { sceneId: string } }>("/api/scenes/:sceneId/image", async (request, reply) => {
     const { project, scene } = findScene(request.params.sceneId);
-    if (!project || !scene) return reply.code(404).send({ error: "Cena não encontrada." });
+    if (!project || !scene) return reply.code(404).send({ error: "Cena nêo encontrada." });
     return projectAction(project.id, "image", async (current) => {
       const target = current.scenes.find((item) => item.id === scene.id)!;
       const dir = await ensureProjectDir(current.id);
@@ -293,7 +293,7 @@ export async function buildApp() {
 
   app.post<{ Params: { sceneId: string } }>("/api/scenes/:sceneId/voice", async (request, reply) => {
     const { project, scene } = findScene(request.params.sceneId);
-    if (!project || !scene) return reply.code(404).send({ error: "Cena não encontrada." });
+    if (!project || !scene) return reply.code(404).send({ error: "Cena nêo encontrada." });
     return projectAction(project.id, "voice", async (current) => {
       const target = current.scenes.find((item) => item.id === scene.id)!;
       const dir = await ensureProjectDir(current.id);
@@ -330,7 +330,7 @@ export async function buildApp() {
 
   app.post<{ Params: { sceneId: string } }>("/api/scenes/:sceneId/storyboard", async (request, reply) => {
     const { project, scene } = findScene(request.params.sceneId);
-    if (!project || !scene) return reply.code(404).send({ error: "Cena não encontrada." });
+    if (!project || !scene) return reply.code(404).send({ error: "Cena nêo encontrada." });
     return projectAction(project.id, "storyboard", async (current) => {
       const target = current.scenes.find((item) => item.id === scene.id)!;
       if (!target.audioPath || !target.duration) throw Object.assign(new Error("Gere a voz desta cena antes do storyboard."), { statusCode: 409 });
@@ -350,7 +350,7 @@ export async function buildApp() {
 
   app.post<{ Params: { clipId: string } }>("/api/clips/:clipId/image", async (request, reply) => {
     const { project, scene, clip } = findClip(request.params.clipId);
-    if (!project || !scene || !clip) return reply.code(404).send({ error: "Clipe não encontrado." });
+    if (!project || !scene || !clip) return reply.code(404).send({ error: "Clipe nêo encontrado." });
     return projectAction(project.id, "storyboard", async (current) => {
       const target = current.scenes.find((item) => item.id === scene.id)!;
       const currentClip = target.clips.find((item) => item.id === clip.id)!;
@@ -373,7 +373,7 @@ export async function buildApp() {
     for (const scene of project.scenes) {
       let clips = scene.clips;
       if (clips.length && clips.every((clip) => clip.status === "ready" && clip.videoPath)) continue;
-      if (!clips.length || clips.some((clip) => !clip.imagePath)) throw Object.assign(new Error(`Revise e aprove o storyboard de “${scene.title}” antes de consumir a animação Agnes.`), { statusCode: 409 });
+      if (!clips.length || clips.some((clip) => !clip.imagePath)) throw Object.assign(new Error(`Revise e aprove o storyboard de “${scene.title}” antes de consumir a animaçêo Agnes.`), { statusCode: 409 });
       for (const clip of clips) {
         if (clip.status === "ready" && clip.videoPath) continue;
         const destination = path.join(dir, `motion-${String(scene.position + 1).padStart(2,"0")}-${String(clip.position + 1).padStart(2,"0")}.mp4`);
@@ -397,7 +397,7 @@ export async function buildApp() {
 
   app.post<{ Params: { sceneId: string } }>("/api/scenes/:sceneId/animate", async (request, reply) => {
     const { project, scene } = findScene(request.params.sceneId);
-    if (!project || !scene) return reply.code(404).send({ error: "Cena não encontrada." });
+    if (!project || !scene) return reply.code(404).send({ error: "Cena nêo encontrada." });
     return projectAction(project.id, "motion", async (current) => {
       const target = current.scenes.find((item) => item.id === scene.id)!;
       const dir = await ensureProjectDir(current.id);
@@ -418,12 +418,12 @@ export async function buildApp() {
 
   app.post<{ Params: { clipId: string } }>("/api/clips/:clipId/animate", async (request, reply) => {
     const { project, scene, clip } = findClip(request.params.clipId);
-    if (!project || !scene || !clip) return reply.code(404).send({ error: "Clipe não encontrado." });
+    if (!project || !scene || !clip) return reply.code(404).send({ error: "Clipe nêo encontrado." });
     return projectAction(project.id, "motion", async (current) => {
       const target = current.scenes.find((item) => item.id === scene.id)!;
       const currentClip = target.clips.find((item) => item.id === clip.id)!;
       const destination = path.join(await ensureProjectDir(current.id), `motion-${String(target.position + 1).padStart(2,"0")}-${Date.now()}-${currentClip.position + 1}.mp4`);
-      if (!currentClip.imagePath) throw Object.assign(new Error("Este clipe ainda não possui quadro aprovado. Gere o quadro antes da animação."), { statusCode: 409 });
+      if (!currentClip.imagePath) throw Object.assign(new Error("Este clipe ainda nêo possui quadro aprovado. Gere o quadro antes da animaçêo."), { statusCode: 409 });
       repository.updateClip(currentClip.id, { status: "working", providerJobId: null, error: null });
       repository.touch(current.id);
       try {
@@ -440,8 +440,8 @@ export async function buildApp() {
 
   app.post<{ Params: { sceneId: string } }>("/api/scenes/:sceneId/preview", async (request, reply) => {
     const { project, scene } = findScene(request.params.sceneId);
-    if (!project || !scene) return reply.code(404).send({ error: "Cena não encontrada." });
-    if (repository.hasWorkingJob()) return reply.code(409).send({ error: "Uma etapa está em execução. Aguarde antes de montar a prévia." });
+    if (!project || !scene) return reply.code(404).send({ error: "Cena nêo encontrada." });
+    if (repository.hasWorkingJob()) return reply.code(409).send({ error: "Uma etapa está em execuçêo. Aguarde antes de montar a prévia." });
     const jobId = repository.startJob(project.id, "scene-preview");
     try {
       const output = await renderScenePreview(project, scene);
@@ -467,7 +467,7 @@ export async function buildApp() {
   if (fs.existsSync(webDist)) {
     await app.register(fastifyStatic, { root: webDist });
     app.setNotFoundHandler((request, reply) => request.url.startsWith("/api/") || request.url.startsWith("/media/")
-      ? reply.code(404).send({ error: "Rota não encontrada." })
+      ? reply.code(404).send({ error: "Rota nêo encontrada." })
       : reply.sendFile("index.html"));
   }
 

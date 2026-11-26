@@ -8,13 +8,13 @@ const project: Project = {
   scenes: [], createdAt: "2026-01-01", updatedAt: "2026-01-01"
 };
 
-describe("progressão do fluxo", () => {
-  it("começa pela criação do roteiro", () => expect(actionFor(project)?.id).toBe("plan"));
+describe("progressêo do fluxo", () => {
+  it("começa pela criaçêo do roteiro", () => expect(actionFor(project)?.id).toBe("plan"));
   it("pede voz depois do roteiro", () => expect(actionFor({ ...project, scenes: [{ id: "s1", projectId: "p1", position: 0, title: "Cena", narration: "Texto", visualPrompt: "Imagem", durationHint: 3, status: "ready", clips: [] }] })?.id).toBe("voice"));
 });
 
-describe("reconstrução por camada", () => {
+describe("reconstruçêo por camada", () => {
   it("refaz imagem e todas as camadas seguintes", () => expect(rebuildActions("image", true)).toEqual(["images", "storyboard", "animate", "captions", "render"]));
   it("preserva o storyboard ao refazer somente movimento", () => expect(rebuildActions("motion", true)).toEqual(["animate", "captions", "render"]));
-  it("pula movimento quando a animação está desativada", () => expect(rebuildActions("motion", false)).toEqual(["captions", "render"]));
+  it("pula movimento quando a animaçêo está desativada", () => expect(rebuildActions("motion", false)).toEqual(["captions", "render"]));
 });

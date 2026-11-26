@@ -11,7 +11,7 @@ mkdir -p "$RUNTIME_DIR"
 if [[ -f "$PID_FILE" ]]; then
   RUNNING_PID="$(tr -cd '0-9' < "$PID_FILE")"
   if [[ -n "$RUNNING_PID" ]] && kill -0 "$RUNNING_PID" 2>/dev/null; then
-    echo "VideoSub já está em execução (PID $RUNNING_PID)."
+    echo "VideoSub já está em execuçêo (PID $RUNNING_PID)."
     echo "Log: $LOG_FILE"
     exit 0
   fi
@@ -40,12 +40,12 @@ for _ in {1..20}; do
     exit 0
   fi
   if ! kill -0 "$SERVER_PID" 2>/dev/null; then
-    echo "O servidor encerrou durante a inicialização. Consulte $LOG_FILE" >&2
+    echo "O servidor encerrou durante a inicializaçêo. Consulte $LOG_FILE" >&2
     rm -f "$PID_FILE"
     exit 1
   fi
   sleep 0.25
 done
 
-echo "O processo iniciou, mas a verificação de saúde expirou. Consulte $LOG_FILE" >&2
+echo "O processo iniciou, mas a verificaçêo de saúde expirou. Consulte $LOG_FILE" >&2
 exit 1

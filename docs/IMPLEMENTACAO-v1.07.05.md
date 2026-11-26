@@ -1,4 +1,4 @@
-# Reconstrução por camada — v1.07.05
+# Reconstruçêo por camada — v1.07.05
 
 ## Novo comando
 
@@ -11,18 +11,18 @@ A bancada possui o controle **Refazer camada em diante**. Ele atua no projeto in
 - **Legendas em diante:** legendas e render;
 - **Somente render:** apenas o MP4 final.
 
-## Segurança e execução
+## Segurança e execuçêo
 
-Antes de começar, a interface informa as camadas afetadas, alerta sobre possíveis cobranças dos provedores e pede confirmação. A reconstrução executa uma etapa por vez e atualiza o projeto após cada resposta.
+Antes de começar, a interface informa as camadas afetadas, alerta sobre possíveis cobranças dos provedores e pede confirmaçêo. A reconstruçêo executa uma etapa por vez e atualiza o projeto após cada resposta.
 
-Se uma etapa falhar, a sequência para nesse ponto. Os resultados concluídos antes da falha permanecem disponíveis, permitindo inspeção e nova tentativa. Ao reconstruir o roteiro, os artefatos antigos são mantidos até o Codex devolver um novo plano válido.
+Se uma etapa falhar, a sequência para nesse ponto. Os resultados concluídos antes da falha permanecem disponíveis, permitindo inspeçêo e nova tentativa. Ao reconstruir o roteiro, os artefatos antigos sêo mantidos até o Codex devolver um novo plano válido.
 
-Projetos sem animação pulam automaticamente a geração de clipes e seguem para legendas e render.
+Projetos sem animaçêo pulam automaticamente a geraçêo de clipes e seguem para legendas e render.
 
-## Validação
+## Validaçêo
 
-- invalidação parcial coberta por teste de API;
-- preservação das camadas anteriores verificada;
-- sequências com e sem animação cobertas por testes da interface;
+- invalidaçêo parcial coberta por teste de API;
+- preservaçêo das camadas anteriores verificada;
+- sequências com e sem animaçêo cobertas por testes da interface;
 - 12 testes aprovados;
-- TypeScript e build de produção validados.
+- TypeScript e build de produçêo validados.

@@ -7,7 +7,7 @@ cd "$PROJECT_DIR"
 
 if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   if [[ -n "$(git status --porcelain)" ]]; then
-    echo "Existem alterações locais. Atualização cancelada para não sobrescrevê-las." >&2
+    echo "Existem alterações locais. Atualizaçêo cancelada para nêo sobrescrevê-las." >&2
     echo "Revise com: git status" >&2
     exit 1
   fi

@@ -1,7 +1,7 @@
 # Plano do MVP Local — VideoSub
 
-**Versão:** `v1.01.00`  
-**Status:** pronto para implementação  
+**Versêo:** `v1.01.00`  
+**Status:** pronto para implementaçêo  
 **Objetivo:** validar, ponto a ponto, o percurso do usuário desde o roteiro até o MP4 final  
 **Ambiente:** somente local, usuário único, sem deploy e sem cobrança
 
@@ -19,33 +19,33 @@ Ao final deste MVP, uma pessoa acessará uma interface web local, criará um pro
 8. renderizar o vídeo;
 9. assistir e baixar o MP4 final.
 
-Cada etapa deve mostrar entrada, saída, duração, status, erro e arquivos produzidos. O propósito inicial é avaliar a qualidade real, não esconder o processo em um botão único.
+Cada etapa deve mostrar entrada, saída, duraçêo, status, erro e arquivos produzidos. O propósito inicial é avaliar a qualidade real, nêo esconder o processo em um botêo único.
 
 ## 2. Escopo deliberadamente simples
 
 Incluído:
 
-- uma instalação local;
-- um usuário, sem login da aplicação;
+- uma instalaçêo local;
+- um usuário, sem login da aplicaçêo;
 - interface web responsiva simples;
 - projetos persistidos em SQLite;
 - arquivos salvos no disco local;
-- uma execução por vez;
+- uma execuçêo por vez;
 - roteiro fornecido pelo usuário;
 - vídeo `16:9` ou `9:16`;
 - Codex autenticado via login do ChatGPT para o LLM;
 - Agnes para imagem e vídeo;
 - ElevenLabs para voz;
-- FFmpeg para montagem e renderização;
-- execução, retry e aprovação manual por etapa;
+- FFmpeg para montagem e renderizaçêo;
+- execuçêo, retry e aprovaçêo manual por etapa;
 - logs e manifestos de artefatos.
 
-Não incluído:
+Nêo incluído:
 
 - cadastro, equipe ou permissões;
 - pagamentos e créditos;
 - storage em nuvem;
-- publicação social;
+- publicaçêo social;
 - API pública;
 - MCP;
 - filas distribuídas;
@@ -57,10 +57,10 @@ Não incluído:
 
 ## 3. Provedores iniciais
 
-| Função | Provedor | Modelo/configuração inicial | Observação |
+| Funçêo | Provedor | Modelo/configuraçêo inicial | Observaçêo |
 |---|---|---|---|
-| LLM | Codex local | modelo configurável pelo Codex | autenticação com `codex login` |
-| Imagem | Agnes AI | `agnes-image-2.1-flash` | texto→imagem e edição |
+| LLM | Codex local | modelo configurável pelo Codex | autenticaçêo com `codex login` |
+| Imagem | Agnes AI | `agnes-image-2.1-flash` | texto→imagem e ediçêo |
 | Vídeo | Agnes AI | `agnes-video-v2.0` | imagem→vídeo, assíncrono |
 | Voz | ElevenLabs | voz e modelo configuráveis | gerar MP3 por cena ou bloco |
 | Render | FFmpeg local | H.264 + AAC | sem API externa |
@@ -74,25 +74,25 @@ codex login
 codex login status
 ```
 
-O backend utilizará `@openai/codex-sdk` no servidor local. A sessão é mantida pelo próprio Codex; tokens OAuth não serão copiados para o `.env`, banco ou logs.
+O backend utilizará `@openai/codex-sdk` no servidor local. A sessêo é mantida pelo próprio Codex; tokens OAuth nêo serêo copiados para o `.env`, banco ou logs.
 
-A documentação oficial informa que Codex CLI aceita login pelo ChatGPT para uso local e que o SDK pode integrar Codex a aplicações internas. Também informa que, para chamadas gerais à API OpenAI, a credencial indicada continua sendo uma API key. Portanto:
+A documentaçêo oficial informa que Codex CLI aceita login pelo ChatGPT para uso local e que o SDK pode integrar Codex a aplicações internas. Também informa que, para chamadas gerais à API OpenAI, a credencial indicada continua sendo uma API key. Portanto:
 
 - `codex_oauth` será o modo experimental principal deste protótipo local;
-- o sistema verificará `codex login status` na inicialização;
-- o adaptador LLM não acessará diretamente arquivos de credenciais;
+- o sistema verificará `codex login status` na inicializaçêo;
+- o adaptador LLM nêo acessará diretamente arquivos de credenciais;
 - `openai_api` ficará previsto como fallback futuro;
 - nenhuma tela web receberá ou exibirá token OAuth.
 
 Fontes oficiais:
 
-- [Autenticação do Codex](https://developers.openai.com/codex/auth)
+- [Autenticaçêo do Codex](https://developers.openai.com/codex/auth)
 - [Codex SDK](https://developers.openai.com/codex/sdk)
 - [Codex App Server](https://developers.openai.com/codex/app-server)
 
 ### 3.2 Agnes
 
-Configuração inicialmente planejada:
+Configuraçêo inicialmente planejada:
 
 - base: `https://apihub.agnes-ai.com`;
 - imagem: `POST /v1/images/generations`;
@@ -101,7 +101,7 @@ Configuração inicialmente planejada:
 - imagem: `agnes-image-2.1-flash`;
 - vídeo: `agnes-video-v2.0`.
 
-O contrato exato será confirmado por smoke test, pois os modelos e limites podem mudar. A página oficial apresenta modelos de imagem e vídeo; a referência técnica encontrada detalha geração de imagem e processamento assíncrono de vídeo.
+O contrato exato será confirmado por smoke test, pois os modelos e limites podem mudar. A página oficial apresenta modelos de imagem e vídeo; a referência técnica encontrada detalha geraçêo de imagem e processamento assíncrono de vídeo.
 
 Fontes:
 
@@ -110,11 +110,11 @@ Fontes:
 
 ### 3.3 ElevenLabs
 
-O MVP usará uma voz definida no `.env`. A primeira implementação deve:
+O MVP usará uma voz definida no `.env`. A primeira implementaçêo deve:
 
 - gerar MP3;
 - salvar a resposta original;
-- validar duração com `ffprobe`;
+- validar duraçêo com `ffprobe`;
 - permitir ouvir antes de continuar;
 - registrar caracteres enviados e tempo de resposta;
 - aceitar retry sem regenerar outras etapas.
@@ -149,7 +149,7 @@ Fastify / Node.js
 | Interface | React + Vite |
 | Componentes | Tailwind CSS + shadcn/ui |
 | Backend | Fastify |
-| Validação | Zod |
+| Validaçêo | Zod |
 | Banco | SQLite + Drizzle ORM |
 | Jobs | runner local persistido no SQLite |
 | Progresso | polling HTTP a cada 2 segundos |
@@ -157,7 +157,7 @@ Fastify / Node.js
 | LLM | `@openai/codex-sdk` |
 | Testes | Vitest + Playwright |
 
-Fastify e Vite mantêm o protótipo explícito: um servidor controla jobs longos e a interface apenas acompanha. Não usaremos Redis, Temporal ou Docker como requisito inicial.
+Fastify e Vite mantêm o protótipo explícito: um servidor controla jobs longos e a interface apenas acompanha. Nêo usaremos Redis, Temporal ou Docker como requisito inicial.
 
 ## 5. Estrutura proposta
 
@@ -205,7 +205,7 @@ storage/projects/<project-id>/
 └── manifest.json
 ```
 
-## 6. Configuração `.env`
+## 6. Configuraçêo `.env`
 
 O repositório terá apenas `.env.example`. O `.env` real ficará ignorado pelo Git.
 
@@ -239,9 +239,9 @@ LOG_LEVEL=info
 
 Notas:
 
-- OAuth do Codex não será armazenado no `.env`.
+- OAuth do Codex nêo será armazenado no `.env`.
 - `OPENAI_API_KEY` fica vazio e reservado para fallback.
-- o servidor deve falhar com mensagem clara quando uma configuração obrigatória estiver ausente;
+- o servidor deve falhar com mensagem clara quando uma configuraçêo obrigatória estiver ausente;
 - segredos nunca devem aparecer em responses, manifests ou logs.
 
 ## 7. Modelo de dados mínimo
@@ -305,7 +305,7 @@ Notas:
 ### Tela inicial
 
 - lista de projetos;
-- botão “Novo vídeo”;
+- botêo “Novo vídeo”;
 - status e última etapa;
 - abrir, duplicar ou excluir projeto.
 
@@ -313,39 +313,39 @@ Notas:
 
 - título;
 - roteiro;
-- proporção;
-- duração estimada;
+- proporçêo;
+- duraçêo estimada;
 - voz;
-- opção de animar todas, nenhuma ou cenas selecionadas.
+- opçêo de animar todas, nenhuma ou cenas selecionadas.
 
 ### Workspace do projeto
 
 Um stepper exibirá:
 
 ```text
-Roteiro → Cenas → Voz → Imagens → Animação → Legendas → Render → Pronto
+Roteiro → Cenas → Voz → Imagens → Animaçêo → Legendas → Render → Pronto
 ```
 
 Cada etapa terá:
 
 - status `pending`, `running`, `needs_review`, `completed` ou `failed`;
-- botão executar;
-- botão tentar novamente;
+- botêo executar;
+- botêo tentar novamente;
 - entrada utilizada;
 - resultado visual ou sonoro;
-- duração e provedor;
+- duraçêo e provedor;
 - erro detalhado;
-- botão aprovar e avançar.
+- botêo aprovar e avançar.
 
 ### Storyboard
 
 Cada card de cena mostrará:
 
 - número;
-- narração;
+- narraçêo;
 - prompt de imagem;
 - prompt de movimento;
-- duração;
+- duraçêo;
 - player de áudio;
 - imagem;
 - clip animado;
@@ -359,7 +359,7 @@ Cada card de cena mostrará:
 - resumo dos artefatos;
 - tempos por etapa;
 - quantidade de chamadas por provedor;
-- botão renderizar novamente sem regenerar mídia.
+- botêo renderizar novamente sem regenerar mídia.
 
 ## 9. Contrato do plano de cenas
 
@@ -373,7 +373,7 @@ O Codex deve retornar somente JSON validável:
     {
       "position": 1,
       "narration": "Texto narrado da cena.",
-      "visualPrompt": "Descrição visual detalhada.",
+      "visualPrompt": "Descriçêo visual detalhada.",
       "animationPrompt": "Movimento sutil de câmera e elementos.",
       "estimatedDurationSeconds": 5
     }
@@ -384,9 +384,9 @@ O Codex deve retornar somente JSON validável:
 O backend validará com Zod. Se a resposta falhar:
 
 1. salvar resposta sanitizada no job;
-2. tentar uma correção estruturada uma vez;
+2. tentar uma correçêo estruturada uma vez;
 3. falhar de forma visível se continuar inválida;
-4. permitir edição manual do JSON/cenas na interface.
+4. permitir ediçêo manual do JSON/cenas na interface.
 
 ## 10. Pipeline ponto a ponto
 
@@ -397,30 +397,30 @@ Verificar:
 - Node e pnpm;
 - `codex login status`;
 - FFmpeg e ffprobe;
-- conexão Agnes;
-- conexão ElevenLabs;
+- conexêo Agnes;
+- conexêo ElevenLabs;
 - diretórios graváveis.
 
-Aceite: tela `/diagnostics` com todos os itens verdes ou instrução de correção.
+Aceite: tela `/diagnostics` com todos os itens verdes ou instruçêo de correçêo.
 
 ### P1 — roteiro para cenas
 
 - enviar roteiro ao adaptador Codex;
 - exigir JSON;
 - validar e persistir;
-- mostrar cenas para revisão.
+- mostrar cenas para revisêo.
 
 Aceite: cenas podem ser editadas e aprovadas sem gerar mídia.
 
 ### P2 — voz
 
 - gerar áudio por cena inicialmente;
-- concatenar em narração completa;
-- medir duração real;
-- atualizar duração das cenas;
+- concatenar em narraçêo completa;
+- medir duraçêo real;
+- atualizar duraçêo das cenas;
 - ouvir na interface.
 
-Aceite: todos os áudios tocam e o `ffprobe` reconhece duração/codec.
+Aceite: todos os áudios tocam e o `ffprobe` reconhece duraçêo/codec.
 
 ### P3 — imagens
 
@@ -429,17 +429,17 @@ Aceite: todos os áudios tocam e o `ffprobe` reconhece duração/codec.
 - criar thumbnail;
 - permitir editar prompt e repetir apenas uma cena.
 
-Aceite: todas as cenas aprovadas possuem imagem válida na proporção desejada.
+Aceite: todas as cenas aprovadas possuem imagem válida na proporçêo desejada.
 
-### P4 — animação
+### P4 — animaçêo
 
 - usar a imagem como entrada de image-to-video;
 - registrar `video_id`;
-- fazer polling até conclusão, falha ou timeout;
+- fazer polling até conclusêo, falha ou timeout;
 - baixar o clip;
-- normalizar codec, dimensão e FPS.
+- normalizar codec, dimensêo e FPS.
 
-Aceite: o clip toca localmente e sua duração é conhecida. A cena pode continuar estática se a animação falhar.
+Aceite: o clip toca localmente e sua duraçêo é conhecida. A cena pode continuar estática se a animaçêo falhar.
 
 ### P5 — legendas
 
@@ -448,17 +448,17 @@ Aceite: o clip toca localmente e sua duração é conhecida. A cena pode continu
 - aplicar estilo simples;
 - permitir ativar/desativar.
 
-Aceite: preview confirma sincronização aceitável. Alinhamento palavra a palavra fica fora do primeiro ciclo.
+Aceite: preview confirma sincronizaçêo aceitável. Alinhamento palavra a palavra fica fora do primeiro ciclo.
 
 ### P6 — timeline
 
 - escolher clip animado quando existir;
 - usar imagem estática com movimento Ken Burns nos demais casos;
-- ajustar cada visual à duração do áudio;
+- ajustar cada visual à duraçêo do áudio;
 - adicionar legendas;
 - concatenar cenas.
 
-Aceite: preview cobre 100% da narração sem tela preta.
+Aceite: preview cobre 100% da narraçêo sem tela preta.
 
 ### P7 — render final
 
@@ -468,21 +468,21 @@ Aceite: preview cobre 100% da narração sem tela preta.
 - registrar checksum e manifesto;
 - mostrar no player.
 
-Aceite: MP4 toca no navegador e em player externo, com áudio e duração corretos.
+Aceite: MP4 toca no navegador e em player externo, com áudio e duraçêo corretos.
 
 ## 11. Estratégia de falhas e retry
 
 - cada etapa cria um job independente;
-- etapas concluídas nunca são repetidas automaticamente;
+- etapas concluídas nunca sêo repetidas automaticamente;
 - retry cria nova tentativa e preserva a anterior;
-- uma cena com falha não apaga as demais;
+- uma cena com falha nêo apaga as demais;
 - polling Agnes deve ter backoff e timeout;
 - downloads externos devem validar status, MIME e tamanho;
 - render pode ser repetido sem usar APIs;
 - reiniciar o servidor converte jobs `running` abandonados para `interrupted`;
 - o usuário escolhe retomar ou cancelar.
 
-## 12. Ordem de implementação
+## 12. Ordem de implementaçêo
 
 ### Marco 1 — spikes isolados
 
@@ -494,9 +494,9 @@ Criar scripts de diagnóstico para:
 4. Agnes → MP4 com polling;
 5. FFmpeg → MP4 com imagem e áudio.
 
-Não iniciar a interface completa antes de os cinco testes funcionarem.
+Nêo iniciar a interface completa antes de os cinco testes funcionarem.
 
-### Marco 2 — fundação local
+### Marco 2 — fundaçêo local
 
 - workspace pnpm;
 - Fastify;
@@ -512,7 +512,7 @@ Não iniciar a interface completa antes de os cinco testes funcionarem.
 - adaptador Codex;
 - schema de cenas;
 - stepper;
-- revisão manual.
+- revisêo manual.
 
 ### Marco 4 — mídia
 
@@ -521,7 +521,7 @@ Não iniciar a interface completa antes de os cinco testes funcionarem.
 - Agnes Video;
 - players e retry por cena.
 
-### Marco 5 — composição
+### Marco 5 — composiçêo
 
 - SRT/ASS;
 - timeline FFmpeg;
@@ -529,20 +529,20 @@ Não iniciar a interface completa antes de os cinco testes funcionarem.
 - render final;
 - página de resultado.
 
-### Marco 6 — validação
+### Marco 6 — validaçêo
 
 - três roteiros de 30–60 segundos;
 - um vídeo horizontal e dois verticais;
 - teste com cenas estáticas;
 - teste com algumas cenas animadas;
-- medição de tempo, chamadas e qualidade;
+- mediçêo de tempo, chamadas e qualidade;
 - relatório de limitações antes de ampliar o produto.
 
-## 13. Critério de conclusão do MVP
+## 13. Critério de conclusêo do MVP
 
 O MVP estará validado quando:
 
-- uma instalação limpa puder ser configurada pelo `.env.example` e `codex login`;
+- uma instalaçêo limpa puder ser configurada pelo `.env.example` e `codex login`;
 - o diagnóstico detectar dependências e credenciais;
 - um roteiro produzir cenas editáveis;
 - voz, imagens e clips puderem ser aprovados individualmente;
@@ -557,28 +557,28 @@ O MVP estará validado quando:
 | Risco | Tratamento inicial |
 |---|---|
 | Codex é orientado a tarefas de código | prompts curtos, JSON estrito e adapter substituível |
-| OAuth Codex não é credencial de API geral | uso apenas local via SDK; fallback futuro por API key |
-| Agnes mudar endpoint/modelo | configuração no `.env`, smoke test e adapter |
-| geração de vídeo demorar ou falhar | polling, timeout e fallback para cena estática |
-| voz não fornecer timing por palavra | legenda por cena no primeiro ciclo |
+| OAuth Codex nêo é credencial de API geral | uso apenas local via SDK; fallback futuro por API key |
+| Agnes mudar endpoint/modelo | configuraçêo no `.env`, smoke test e adapter |
+| geraçêo de vídeo demorar ou falhar | polling, timeout e fallback para cena estática |
+| voz nêo fornecer timing por palavra | legenda por cena no primeiro ciclo |
 | processos longos interrompidos | jobs persistidos e retomada explícita |
-| arquivos crescerem rapidamente | botão de limpeza e política local configurável |
+| arquivos crescerem rapidamente | botêo de limpeza e política local configurável |
 
-## 15. Próxima versão prevista
+## 15. Próxima versêo prevista
 
-`v1.02.00` poderá adicionar, somente após a validação do MVP:
+`v1.02.00` poderá adicionar, somente após a validaçêo do MVP:
 
 - upload de áudio próprio;
 - alinhamento palavra a palavra;
 - música e ducking;
 - múltiplas opções de imagem;
 - templates visuais reutilizáveis;
-- geração completa em um clique;
+- geraçêo completa em um clique;
 - relatório real de custo e qualidade por provedor.
 
 ## 16. Histórico
 
-| Versão | Data | Alteração |
+| Versêo | Data | Alteraçêo |
 |---|---|---|
-| `v1.01.00` | 2026-08-30 | plano do MVP local, integração Codex OAuth, Agnes, ElevenLabs e validação ponto a ponto |
+| `v1.01.00` | 2026-08-30 | plano do MVP local, integraçêo Codex OAuth, Agnes, ElevenLabs e validaçêo ponto a ponto |
 

@@ -17,14 +17,14 @@ afterAll(async () => { await app.close(); });
 
 async function plannedProject() {
   const created = await app.inject({ method: "POST", url: "/api/projects", payload: {
-    title: "Regressão", content: "Conteúdo de teste para preservar os resultados aprovados durante a edição do projeto."
+    title: "Regressêo", content: "Conteúdo de teste para preservar os resultados aprovados durante a ediçêo do projeto."
   } });
   const planned = await app.inject({ method: "POST", url: `/api/projects/${created.json().id}/plan` });
   expect(planned.statusCode).toBe(200);
   return repository.get(created.json().id)!;
 }
 
-describe("Integridade e recuperação", () => {
+describe("Integridade e recuperaçêo", () => {
   it("retorna 400 para dados inválidos e JSON malformado", async () => {
     for (const payload of [{ title: "", content: "curto" }, '{"title":', '{"__proto__":{"polluted":true}}']) {
       const result = await app.inject({ method: "POST", url: "/api/projects", headers: { "content-type": "application/json" }, payload });
@@ -36,7 +36,7 @@ describe("Integridade e recuperação", () => {
     expect(invalidScene.statusCode).toBe(400);
   });
 
-  it("não publica o banco SQLite e mantém as mídias acessíveis", async () => {
+  it("nêo publica o banco SQLite e mantém as mídias acessíveis", async () => {
     for (const url of ["/media/videosub.db", "/media/videosub.db-wal", "/media/projects/%2e%2e/videosub.db"]) {
       expect((await app.inject({ method: "GET", url })).statusCode).toBe(404);
     }
@@ -49,16 +49,16 @@ describe("Integridade e recuperação", () => {
     expect(response.body).toBe("mídia do projeto");
   });
 
-  it("bloqueia alterações e exclusão durante um trabalho ativo", async () => {
+  it("bloqueia alterações e exclusêo durante um trabalho ativo", async () => {
     const project = await plannedProject();
     const jobId = repository.startJob(project.id, "render");
     try {
       const requests = [
-        { method: "PATCH" as const, url: `/api/projects/${project.id}`, payload: { title: "Não alterar" } },
+        { method: "PATCH" as const, url: `/api/projects/${project.id}`, payload: { title: "Nêo alterar" } },
         { method: "DELETE" as const, url: `/api/projects/${project.id}` },
         { method: "DELETE" as const, url: `/api/projects/${project.id}/music` },
         { method: "POST" as const, url: `/api/projects/${project.id}/music` },
-        { method: "PATCH" as const, url: `/api/scenes/${project.scenes[0].id}`, payload: { title: "Não alterar" } }
+        { method: "PATCH" as const, url: `/api/scenes/${project.scenes[0].id}`, payload: { title: "Nêo alterar" } }
       ];
       for (const request of requests) expect((await app.inject(request)).statusCode).toBe(409);
       expect(repository.get(project.id)?.title).toBe(project.title);
@@ -96,7 +96,7 @@ describe("Integridade e recuperação", () => {
     expect(edited.json().scenes[0].imagePath).toBe("/saved/image.png");
   });
 
-  it("invalida formato, voz e roteiro conforme a configuração alterada", async () => {
+  it("invalida formato, voz e roteiro conforme a configuraçêo alterada", async () => {
     const project = await plannedProject();
     const scene = project.scenes[0];
     repository.updateScene(scene.id, { audioPath: "/saved/voice.mp3", imagePath: "/saved/image.png", duration: 15 });
@@ -128,7 +128,7 @@ describe("Integridade e recuperação", () => {
     expect(resumed.every((clip) => clip.imagePath)).toBe(true);
   });
 
-  it("encerra o estado de geração após falha e libera a retomada", async () => {
+  it("encerra o estado de geraçêo após falha e libera a retomada", async () => {
     const project = await plannedProject();
     const failure = vi.spyOn(providers, "generateImage").mockRejectedValueOnce(new Error("Provedor indisponível"));
     try {
@@ -158,8 +158,8 @@ describe("Integridade e recuperação", () => {
     expect(repository.hasWorkingJob()).toBe(false);
   });
 
-  it("rejeita etapas sem roteiro sem deixar trabalho em execução", async () => {
-    const created = await app.inject({ method: "POST", url: "/api/projects", payload: { title: "Sem roteiro", content: "Conteúdo válido que ainda não foi transformado em cenas." } });
+  it("rejeita etapas sem roteiro sem deixar trabalho em execuçêo", async () => {
+    const created = await app.inject({ method: "POST", url: "/api/projects", payload: { title: "Sem roteiro", content: "Conteúdo válido que ainda nêo foi transformado em cenas." } });
     for (const stage of ["voice", "images", "storyboard", "animate", "captions", "render"]) {
       const result = await app.inject({ method: "POST", url: `/api/projects/${created.json().id}/${stage}` });
       expect(result.statusCode).toBe(409);
@@ -189,7 +189,7 @@ describe("API local", () => {
 
   it("aceita POST legado com JSON vazio", async () => {
     const created = await app.inject({ method: "POST", url: "/api/projects", payload: {
-      title: "Compatibilidade", content: "Conteúdo suficiente para testar uma ação enviada por um cliente antigo ainda em cache."
+      title: "Compatibilidade", content: "Conteúdo suficiente para testar uma açêo enviada por um cliente antigo ainda em cache."
     }});
     const response = await app.inject({
       method: "POST",
@@ -202,21 +202,21 @@ describe("API local", () => {
 
   it("invalida dependências quando uma cena é editada", async () => {
     const created = await app.inject({ method: "POST", url: "/api/projects", payload: {
-      title: "Invalidação", content: "Um conteúdo longo o bastante para validar a edição e a invalidação dos artefatos derivados."
+      title: "Invalidaçêo", content: "Um conteúdo longo o bastante para validar a ediçêo e a invalidaçêo dos artefatos derivados."
     }});
     const id = created.json().id;
     const planned = await app.inject({ method: "POST", url: `/api/projects/${id}/plan` });
     const sceneId = planned.json().scenes[0].id;
     const voiced = await app.inject({ method: "POST", url: `/api/projects/${id}/voice` });
     expect(voiced.json().scenes[0].audioUrl).toBeTruthy();
-    const edited = await app.inject({ method: "PATCH", url: `/api/scenes/${sceneId}`, payload: { narration: "Narração corrigida pelo operador." } });
+    const edited = await app.inject({ method: "PATCH", url: `/api/scenes/${sceneId}`, payload: { narration: "Narraçêo corrigida pelo operador." } });
     expect(edited.statusCode).toBe(200);
     expect(edited.json().scenes[0].audioUrl).toBeUndefined();
     expect(edited.json().finalVideoUrl).toBeUndefined();
   });
 
   it("edita uma cena por prompt e invalida seus artefatos", async () => {
-    const created = await app.inject({ method: "POST", url: "/api/projects", payload: { title: "Prompt", content: "Conteúdo suficientemente longo para testar uma edição contextual feita por uma instrução em linguagem natural." } });
+    const created = await app.inject({ method: "POST", url: "/api/projects", payload: { title: "Prompt", content: "Conteúdo suficientemente longo para testar uma ediçêo contextual feita por uma instruçêo em linguagem natural." } });
     const planned = await app.inject({ method: "POST", url: `/api/projects/${created.json().id}/plan` });
     const scene = planned.json().scenes[0];
     const edited = await app.inject({ method: "POST", url: `/api/projects/${created.json().id}/edit-prompt`, payload: { scope: "scene", sceneId: scene.id, prompt: "Use uma câmera mais próxima" } });
@@ -224,12 +224,12 @@ describe("API local", () => {
     expect(edited.json().scenes[0].visualPrompt).toContain("Use uma câmera mais próxima");
     expect(edited.json().stage).toBe("plan");
     expect(edited.json().lastPromptEdit.scope).toBe("scene");
-    expect(edited.json().lastPromptEdit.changedFields).toContain("direção visual");
+    expect(edited.json().lastPromptEdit.changedFields).toContain("direçêo visual");
     expect(edited.json().lastPromptEdit.invalidated).toContain("voz da cena");
   });
 
-  it("planeja vários clipes conforme a duração e o perfil Agnes 2.5 Flash", () => {
-    const scene: Scene = { id: crypto.randomUUID(), projectId: crypto.randomUUID(), position: 0, title: "Longa", narration: "Primeiro apresentamos o problema central. Depois mostramos como a solução funciona na prática. Por fim explicamos o resultado para as pessoas.", visualPrompt: "Cinematic landscape", durationHint: 26, duration: 26, status: "ready", clips: [] };
+  it("planeja vários clipes conforme a duraçêo e o perfil Agnes 2.5 Flash", () => {
+    const scene: Scene = { id: crypto.randomUUID(), projectId: crypto.randomUUID(), position: 0, title: "Longa", narration: "Primeiro apresentamos o problema central. Depois mostramos como a soluçêo funciona na prática. Por fim explicamos o resultado para as pessoas.", visualPrompt: "Cinematic landscape", durationHint: 26, duration: 26, status: "ready", clips: [] };
     const clips = planSceneClips(scene, "provider");
     expect(videoModelProfile("agnes-video-2.5-flash").contract).toBe("seconds");
     expect(clips).toHaveLength(3);
@@ -246,7 +246,7 @@ describe("API local", () => {
 
   it("invalida uma camada e todas as seguintes sem apagar as anteriores", async () => {
     const created = await app.inject({ method: "POST", url: "/api/projects", payload: {
-      title: "Camadas", content: "Conteúdo suficientemente longo para validar a reconstrução parcial do projeto a partir da camada de imagens."
+      title: "Camadas", content: "Conteúdo suficientemente longo para validar a reconstruçêo parcial do projeto a partir da camada de imagens."
     }});
     const id = created.json().id;
     await app.inject({ method: "POST", url: `/api/projects/${id}/plan` });
@@ -280,9 +280,9 @@ describe("API local", () => {
     expect(resumed.json().scenes[0].clips.every((clip: { status: string; imageUrl?: string; videoUrl?: string }) => clip.status === "ready" && clip.imageUrl && clip.videoUrl)).toBe(true);
   }, 20_000);
 
-  it("separa storyboard revisável da animação", async () => {
+  it("separa storyboard revisável da animaçêo", async () => {
     const created = await app.inject({ method: "POST", url: "/api/projects", payload: {
-      title: "Storyboard", content: "Conteúdo suficientemente longo para gerar uma locução dividida em planos visuais próprios e verificáveis.", settings: { animate: true }
+      title: "Storyboard", content: "Conteúdo suficientemente longo para gerar uma locuçêo dividida em planos visuais próprios e verificáveis.", settings: { animate: true }
     }});
     const id = created.json().id;
     await app.inject({ method: "POST", url: `/api/projects/${id}/plan` });
@@ -296,7 +296,7 @@ describe("API local", () => {
 
   it("persiste o identificador da tarefa do provedor para retomada", async () => {
     const created = await app.inject({ method: "POST", url: "/api/projects", payload: {
-      title: "Tarefa persistida", content: "Conteúdo suficiente para validar que a tarefa remota de vídeo sobrevive ao refresh e à reinicialização."
+      title: "Tarefa persistida", content: "Conteúdo suficiente para validar que a tarefa remota de vídeo sobrevive ao refresh e à reinicializaçêo."
     }});
     const id = created.json().id;
     await app.inject({ method: "POST", url: `/api/projects/${id}/plan` });

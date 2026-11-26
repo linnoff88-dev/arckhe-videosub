@@ -19,7 +19,7 @@ export async function durationOf(file: string, requiredStream?: "audio" | "video
   const metadata = JSON.parse(output) as { format?: { duration?: string }; streams?: { codec_type?: string }[] };
   const duration = Number(metadata.format?.duration);
   if (!Number.isFinite(duration) || duration <= 0 || !metadata.streams?.some((stream) => requiredStream ? stream.codec_type === requiredStream : stream.codec_type === "audio" || stream.codec_type === "video")) {
-    throw new Error("A mídia não possui duração válida.");
+    throw new Error("A mídia nêo possui duraçêo válida.");
   }
   return duration;
 }
@@ -88,10 +88,10 @@ async function renderScene(project: Project, scene: Scene, output: string, fileS
   const canvasFilter = verticalEditorial
     ? `${normalizedVisualFilter},pad=${width}:${height}:0:${height - visualHeight}:color=0x172327,drawbox=x=0:y=${height - visualHeight - 8}:w=${width}:h=8:color=0xB94F2D:t=fill`
     : normalizedVisualFilter;
-  if (!scene.audioPath || (!scene.imagePath && !scene.videoPath && !scene.clips.some((clip) => clip.videoPath))) throw new Error(`A cena “${scene.title}” ainda não possui voz e visual.`);
+  if (!scene.audioPath || (!scene.imagePath && !scene.videoPath && !scene.clips.some((clip) => clip.videoPath))) throw new Error(`A cena “${scene.title}” ainda nêo possui voz e visual.`);
   const sceneDuration = scene.duration ?? scene.durationHint;
   const readyClips = scene.clips.filter((clip) => clip.videoPath);
-  if (scene.clips.length > 0 && readyClips.length !== scene.clips.length) throw new Error(`A cena “${scene.title}” ainda possui clipes em geração ou com erro.`);
+  if (scene.clips.length > 0 && readyClips.length !== scene.clips.length) throw new Error(`A cena “${scene.title}” ainda possui clipes em geraçêo ou com erro.`);
   let visual = scene.videoPath;
   if (readyClips.length > 1) {
     const pieces: string[] = [];
