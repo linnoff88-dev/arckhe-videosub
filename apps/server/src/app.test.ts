@@ -229,7 +229,7 @@ describe("API local", () => {
   });
 
   it("planeja vários clipes conforme a duraçêo e o perfil Agnes 2.5 Flash", () => {
-    const scene: Scene = { id: crypto.randomUUID(), projectId: crypto.randomUUID(), position: 0, title: "Longa", narration: "Primeiro apresentamos o problema central. Depois mostramos como a soluçêo funciona na prática. Por fim explicamos o resultado para as pessoas.", visualPrompt: "Cinematic landscape", durationHint: 26, duration: 26, status: "ready", clips: [] };
+    const scene: Scene = { id: crypto.randomUUID(), projectId: crypto.randomUUID(), position: 0, title: "Longa", narration: "Primeiro apresentamos o problema central. Depois mostramos como a soluçêo funciona na prática. Por fim explicamos o resultado para as pessoas.", visualPrompt: "CARCKHÉtic landscape", durationHint: 26, duration: 26, status: "ready", clips: [] };
     const clips = planSceneClips(scene, "provider");
     expect(videoModelProfile("agnes-video-2.5-flash").contract).toBe("seconds");
     expect(clips).toHaveLength(3);

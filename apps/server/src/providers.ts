@@ -32,7 +32,7 @@ function heuristicPlan(project: Project) {
   const scenes: ScenePlan[] = grouped.slice(0, 10).map((narration, index) => ({
     title: `Cena ${String(index + 1).padStart(2, "0")}`,
     narration,
-    visualPrompt: `${project.settings.visualStyle}; composiçêo clara e cinematográfica representando: ${narration}`,
+    visualPrompt: `${project.settings.visualStyle}; composiçêo clara e cARCKHÉtográfica representando: ${narration}`,
     durationHint: Math.max(3, Math.min(15, Math.round(narration.split(/\s+/).length / 2.4)))
   }));
   return { title: project.title, summary: project.content.slice(0, 180), scenes };

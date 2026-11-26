@@ -6,7 +6,7 @@ MVP local que transforma conteêÂºdo escrito em um vêÂ­deo MP4, mantend
 
 ## ê°Å¸ââ Guia de uso
 
-Guia completo (landing + passo a passo): **https://inematds.github.io/videosub/guia/**
+Guia completo (landing + passo a passo): **https://linnoff88-dev.github.io/arckhe-/guia/**
 
 ## Requisitos
 

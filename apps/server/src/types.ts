@@ -3,7 +3,7 @@ import { z } from "zod";
 export const ProjectSettingsSchema = z.object({
   format: z.enum(["16:9", "9:16", "1:1"]).default("16:9"),
   language: z.string().default("pt-BR"),
-  visualStyle: z.string().default("editorial cinematográfico"),
+  visualStyle: z.string().default("editorial cARCKHÉtográfico"),
   voiceId: z.string().optional(),
   animate: z.boolean().default(false),
   burnCaptions: z.boolean().default(true),

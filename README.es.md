@@ -6,7 +6,7 @@ MVP local que transforma contenido escrito en un video MP4, manteniendo cada eta
 
 ## 📖 Guía de uso
 
-Guía completa (landing + paso a paso): **https://inematds.github.io/videosub/guia/es/**
+Guía completa (landing + paso a paso): **https://linnoff88-dev.github.io/arckhe-/guia/es/**
 
 ## Requisitos
 
