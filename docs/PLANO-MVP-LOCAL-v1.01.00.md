@@ -162,7 +162,7 @@ Fastify e Vite mantêm o protótipo explícito: um servidor controla jobs longos
 ## 5. Estrutura proposta
 
 ```text
-videosub/
+arckhe-videosub/
 ├── apps/
 │   ├── web/                  # React/Vite
 │   └── server/               # Fastify e Job Runner

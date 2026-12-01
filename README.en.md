@@ -6,7 +6,7 @@ A local MVP that turns written content into an MP4 video, keeping each step visi
 
 ## 📖 User Guide
 
-Complete guide (landing page + step-by-step instructions): **https://linnoff88-dev.github.io/arckhe-/guia/en/**
+Complete guide (landing page + step-by-step instructions): **https://linnoff88-dev.github.io/arckhe-videosub/guia/en/**
 
 ## Requirements
 

@@ -4,11 +4,11 @@
   "version": "1.09.00",
   "packageManager": "pnpm@10.22.0",
   "scripts": {
-    "dev": "concurrently -n api,web -c blue,magenta \"pnpm --filter @videosub/server dev\" \"pnpm --filter @videosub/web dev\"",
+    "dev": "concurrently -n api,web -c blue,magenta \"pnpm --filter @arckhe-videosub/server dev\" \"pnpm --filter @arckhe-videosub/web dev\"",
     "build": "pnpm -r build",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
-    "start": "pnpm --filter @videosub/server start"
+    "start": "pnpm --filter @arckhe-videosub/server start"
   },
   "devDependencies": {
     "concurrently": "^9.2.1"
