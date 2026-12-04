@@ -32,7 +32,7 @@ pnpm build
 pnpm start
 ```
 
-Nesse caso, a interface fica em `http://localhost:3333` por padrêo. A configuraçêo completa está em [`.env.example`](../.env.example).
+Nesse caso, a interface fica em `http://localhost:3333` por padrêo. A configuraçêo completa está em [`.env.example`](https://linnoff88-dev.github.io/arckhe-videosub/).
 
 ## Limites desta versêo
 

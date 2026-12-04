@@ -55,7 +55,7 @@ O `atualiza.sh` cancela a atualização quando encontra alterações locais no G
 
 ## Configuração
 
-As variáveis disponíveis estão documentadas em [`.env.example`](./.env.example). As essenciais são:
+As variáveis disponíveis estão documentadas em [`.env.example`](https://linnoff88-dev.github.io/arckhe-videosub/). As essenciais são:
 
 - `CODEX_PROVIDER=codex`: usa o Codex OAuth real;
 - `VOICE_PROVIDER=elevenlabs`: usa voz real da ElevenLabs;

@@ -53,7 +53,7 @@ pnpm start      # sirve la API, los medios y la web compilada
 
 ## Configuración
 
-Las variables disponibles están documentadas en [`.env.example`](./.env.example). Las esenciales son:
+Las variables disponibles están documentadas en [`.env.example`](https://linnoff88-dev.github.io/arckhe-videosub/). Las esenciales son:
 
 - `CODEX_PROVIDER=codex`: usa el Codex OAuth real;
 - `VOICE_PROVIDER=elevenlabs`: usa voz real de ElevenLabs;
