@@ -103,7 +103,7 @@ function NewProject({ onCreate, onCancel, canCancel, externalError }: { onCreate
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [format, setFormat] = useState<"16:9" | "9:16" | "1:1">("16:9");
-  const [style, setStyle] = useState("editorial cARCKHÉtográfico");
+  const [style, setStyle] = useState("editorial cinematográfico");
   const [animate, setAnimate] = useState(false);
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState<string>();
